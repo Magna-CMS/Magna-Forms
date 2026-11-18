@@ -5,6 +5,15 @@ All notable changes to Magna Forms are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **Demo forms leave with their theme's demo content.** With a plugin SDK that defines
+  `RemovesSiteKitRows`, the `forms:forms` section can remove the forms a theme's demo
+  brought, when the site still has them exactly as shipped. A form that has submissions
+  always stays. On an older SDK nothing changes.
+
 ## [0.2.0] - 2026-10-21
 
 Requires Magna 1.6.2 or later.

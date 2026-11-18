@@ -12,11 +12,13 @@ use Magna\Contracts\RegistersAdminNavigation;
 use Magna\Contracts\RegistersBlocks;
 use Magna\Contracts\RegistersSettingsPages;
 use Magna\Contracts\RegistersSiteKitSections;
+use Magna\Contracts\RemovesSiteKitRows;
 use Magna\Forms\Blocks\FormBlockResolver;
 use Magna\Forms\Blocks\FormOptions;
 use Magna\Forms\Filament\Pages\FormsPage;
 use Magna\Forms\Filament\Pages\SubmissionsPage;
 use Magna\Forms\SiteKit\FormsSection;
+use Magna\Forms\SiteKit\RemovableFormsSection;
 use Magna\Plugins\Plugin;
 
 /**
@@ -88,6 +90,8 @@ class FormsPlugin extends Plugin implements RegistersAdminNavigation, RegistersB
      */
     public function siteKitSections(): array
     {
-        return [new FormsSection];
+        // The removable variant needs an SDK that defines RemovesSiteKitRows;
+        // on an older one, forms simply stay when a theme's demo is removed.
+        return [interface_exists(RemovesSiteKitRows::class) ? new RemovableFormsSection : new FormsSection];
     }
 }
