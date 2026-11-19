@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-11-19
+
+Removing demo forms needs Magna 1.7.4 and plugin SDK 1.9.0.
+
 ### Added
 
 - **Demo forms leave with their theme's demo content.** With a plugin SDK that defines
