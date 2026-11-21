@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Magna\Forms\Blocks;
 
 use Magna\Blocks\Resolution\ResolvesBlockData;
+use Magna\Contracts\CaptchaProvider;
 use Magna\Forms\FormSubmissionHandler;
 use Magna\Forms\Models\Form;
 
@@ -42,6 +43,20 @@ final class FormBlockResolver implements ResolvesBlockData
             // page issued, not one a poster invented.
             'timestamp' => FormSubmissionHandler::timestampToken(),
             'honeypot' => FormSubmissionHandler::HONEYPOT,
+            // Null unless a captcha plugin is enabled with a public key; the
+            // view then renders no widget and loads no script.
+            'captcha' => $this->captcha(),
         ];
+    }
+
+    /** @return array{siteKey: string, action: string}|null */
+    private function captcha(): ?array
+    {
+        $provider = app(CaptchaProvider::class);
+        $siteKey = $provider->enabled() ? $provider->siteKey(FormSubmissionHandler::CAPTCHA_SURFACE) : null;
+
+        return is_string($siteKey) && $siteKey !== ''
+            ? ['siteKey' => $siteKey, 'action' => FormSubmissionHandler::CAPTCHA_SURFACE]
+            : null;
     }
 }

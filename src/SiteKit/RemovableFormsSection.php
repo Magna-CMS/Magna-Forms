@@ -23,7 +23,17 @@ class RemovableFormsSection extends FormsSection implements RemovesSiteKitRows
     {
         $form = $this->form($row);
 
-        return $form !== null && $form->submissions()->exists() ? 'has submissions' : null;
+        if ($form === null) {
+            return null;
+        }
+
+        if ($form->submissions()->exists()) {
+            return 'has submissions';
+        }
+
+        // Recipients are not compared with the kit, so a form someone set up to
+        // notify them would otherwise look untouched.
+        return ($form->notify_emails ?? []) !== [] ? 'sends notifications' : null;
     }
 
     public function remove(array $rows, ?string $actorId = null): int
@@ -33,7 +43,7 @@ class RemovableFormsSection extends FormsSection implements RemovesSiteKitRows
         foreach ($rows as $row) {
             $form = $this->form($row);
 
-            if ($form !== null && ! $form->submissions()->exists()) {
+            if ($form !== null && $this->keep($row) === null) {
                 $form->delete();
                 $removed++;
             }

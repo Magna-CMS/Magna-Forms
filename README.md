@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <img alt="Version 0.3.0" src="https://img.shields.io/badge/version-0.3.0-6366f1.svg">
+  <img alt="Version 0.4.0" src="https://img.shields.io/badge/version-0.4.0-6366f1.svg">
   <img alt="PHP ^8.3" src="https://img.shields.io/badge/php-%5E8.3-777bb4.svg">
   <a href="https://github.com/Magna-CMS/Magna"><img alt="Magna CMS 1.6.2+" src="https://img.shields.io/badge/Magna%20CMS-1.6.2%2B-6366f1.svg"></a>
   <img alt="License: proprietary" src="https://img.shields.io/badge/license-proprietary-orange.svg">
@@ -92,6 +92,12 @@ visitor would see, and nothing is stored:
 - **Timing** — the page embeds an HMAC-signed render timestamp; a submission arriving less
   than two seconds after render, or carrying a forged or missing stamp, is discarded.
 
+With a captcha plugin such as Magna Defence enabled for the **Public form submissions** surface
+(`magna-forms-submit`, public keypair), the form also shows a Cloudflare Turnstile widget, and a
+submission without a valid token is refused with an ordinary validation error. The token is
+checked only after the fields pass. Without a captcha plugin nothing changes. After enabling it,
+flush the Pages cache so cached pages pick up the widget.
+
 Clean submissions are stored (unless the form's *store submissions* toggle is off) and each
 address on the form's notification list receives an email. A mail outage never loses a
 stored submission or shows the visitor an error — the submission is saved before mail is
@@ -116,7 +122,8 @@ Forms travel in the site kit under the `forms:forms` section. The form block sel
 handle, so a kit whose contact page uses the block carries the forms its pages reference —
 without this, the kit would apply cleanly and render a hole until someone hand-created the form
 on the target site. Kits upsert forms by handle; submissions deliberately do not travel — they
-are environment data, not the site.
+are environment data, not the site. So are notification recipients: an export always writes an
+empty list, and a kit sets recipients only on a form it creates, never on one the site already has.
 
 ## Requirements
 

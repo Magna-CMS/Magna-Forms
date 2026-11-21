@@ -69,6 +69,21 @@
                     </div>
                 @endforeach
 
+                @if(!empty($form['captcha']['siteKey']))
+                    {{-- Turnstile adds the cf-turnstile-response input itself. The
+                         action must match the surface the server verifies. --}}
+                    <div class="magna-form__captcha">
+                        <div class="cf-turnstile" data-sitekey="{{ $form['captcha']['siteKey'] }}"
+                             data-action="{{ $form['captcha']['action'] }}" data-theme="auto"></div>
+                        @error('cf-turnstile-response')
+                            <p class="magna-form__error">{{ $message }}</p>
+                        @enderror
+                    </div>
+                    @once
+                        <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+                    @endonce
+                @endif
+
                 <button type="submit" class="magna-form__submit">{{ $form['submitLabel'] }}</button>
             </form>
         @endif

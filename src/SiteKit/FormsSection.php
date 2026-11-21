@@ -18,7 +18,10 @@ use Magna\Forms\Models\Form;
  * environment facts.
  *
  * Submissions deliberately do not travel: they are environment data, not the
- * site. Fields pass through FormFields::normalize() on the way in AND out —
+ * site. Neither do notification recipients: an export always writes an empty
+ * list, so a site's real addresses never end up in a theme bundle, and a kit
+ * only seeds recipients when it CREATES a form. An existing form keeps the
+ * recipients its admin set, even against a kit row that lists none. Fields pass through FormFields::normalize() on the way in AND out —
  * a kit is a file somebody can edit, so it earns no more trust than the
  * admin form builder does, and a malformed row is skipped rather than
  * aborting the sync.
@@ -44,7 +47,8 @@ class FormsSection implements SiteKitSection
                 'fields' => $form->normalizedFields(),
                 'submit_label' => $form->submit_label,
                 'success_message' => $form->success_message,
-                'notify_emails' => $form->notify_emails,
+                // Environment data, never exported: see the class note.
+                'notify_emails' => [],
                 'store_submissions' => $form->store_submissions,
             ])
             ->all());
@@ -109,14 +113,17 @@ class FormsSection implements SiteKitSection
             if (array_key_exists('success_message', $row)) {
                 $attributes['success_message'] = is_string($row['success_message']) ? $row['success_message'] : null;
             }
-            if (is_array($row['notify_emails'] ?? null)) {
-                $attributes['notify_emails'] = array_values(array_filter($row['notify_emails'], 'is_string'));
-            }
             if (is_bool($row['store_submissions'] ?? null)) {
                 $attributes['store_submissions'] = $row['store_submissions'];
             }
 
-            Form::query()->updateOrCreate(['handle' => $handle], $attributes);
+            $form = Form::query()->firstOrNew(['handle' => $handle]);
+            if (! $form->exists && is_array($row['notify_emails'] ?? null)) {
+                // Recipients seed a new form only; an existing form keeps its own.
+                $attributes['notify_emails'] = array_values(array_filter($row['notify_emails'], 'is_string'));
+            }
+
+            $form->fill($attributes)->save();
             $written++;
         }
 
@@ -139,7 +146,8 @@ class FormsSection implements SiteKitSection
      */
     private function comparable(array $row): string
     {
-        $row = array_intersect_key($row, array_flip(self::ROW_KEYS));
+        // Recipients are environment data: they never make a form differ from a kit.
+        $row = array_intersect_key($row, array_flip(array_diff(self::ROW_KEYS, ['notify_emails'])));
         $row['fields'] = FormFields::normalize($row['fields'] ?? null);
         ksort($row);
 

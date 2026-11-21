@@ -7,6 +7,7 @@ namespace Magna\Forms;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Validator;
+use Magna\Auth\Captcha\Rules\Captcha;
 use Magna\Forms\Models\Form;
 use Magna\Forms\Models\Submission;
 use Magna\Forms\Notifications\SubmissionMail;
@@ -24,6 +25,16 @@ class FormSubmissionHandler
 {
     /** Field name of the honeypot the real form renders hidden. */
     public const HONEYPOT = 'website_url';
+
+    /**
+     * The captcha surface public submissions verify against. Turnstile echoes
+     * it back as the token's action and the provider insists they match, so it
+     * must be a valid Turnstile action: letters, digits, '-' and '_' only.
+     */
+    public const CAPTCHA_SURFACE = 'magna-forms-submit';
+
+    /** The input Turnstile's widget adds to the form it sits in. */
+    public const CAPTCHA_FIELD = 'cf-turnstile-response';
 
     /** Nothing human fills a form this fast. */
     private const MIN_SECONDS = 2;
@@ -63,6 +74,21 @@ class FormSubmissionHandler
             $errors = $validator->errors()->messages();
 
             return ['ok' => false, 'errors' => $errors, 'message' => 'Please check the highlighted fields.'];
+        }
+
+        // Captcha last: a token is single-use, so it is only spent on a
+        // submission that is otherwise ready to store. With no captcha plugin,
+        // or captcha switched off, the rule passes without a token.
+        $captcha = Validator::make(
+            [self::CAPTCHA_FIELD => $request->input(self::CAPTCHA_FIELD)],
+            [self::CAPTCHA_FIELD => [new Captcha(self::CAPTCHA_SURFACE)]],
+        );
+
+        if ($captcha->fails()) {
+            /** @var array<string, list<string>> $errors */
+            $errors = $captcha->errors()->messages();
+
+            return ['ok' => false, 'errors' => $errors, 'message' => 'Please confirm you are not a robot and try again.'];
         }
 
         $submitted = $request->input('fields', []);

@@ -8,8 +8,11 @@ use Magna\Admin\Nav\NavGroup;
 use Magna\Admin\Nav\NavItem;
 use Magna\Blocks\BlockDefinition;
 use Magna\Blocks\Resolution\BlockDataResolver;
+use Magna\Contracts\CaptchaKeypair;
+use Magna\Contracts\CaptchaSurface;
 use Magna\Contracts\RegistersAdminNavigation;
 use Magna\Contracts\RegistersBlocks;
+use Magna\Contracts\RegistersCaptchaSurfaces;
 use Magna\Contracts\RegistersSettingsPages;
 use Magna\Contracts\RegistersSiteKitSections;
 use Magna\Contracts\RemovesSiteKitRows;
@@ -29,7 +32,7 @@ use Magna\Plugins\Plugin;
  * form appears wherever Pages puts it, styled by the active theme, which
  * is the whole point of contributing a block instead of a page.
  */
-class FormsPlugin extends Plugin implements RegistersAdminNavigation, RegistersBlocks, RegistersSettingsPages, RegistersSiteKitSections
+class FormsPlugin extends Plugin implements RegistersAdminNavigation, RegistersBlocks, RegistersCaptchaSurfaces, RegistersSettingsPages, RegistersSiteKitSections
 {
     public function boot(): void
     {
@@ -73,6 +76,25 @@ class FormsPlugin extends Plugin implements RegistersAdminNavigation, RegistersB
             NavItem::page('Submissions', route: 'filament.admin.pages.forms-submissions')
                 ->can('forms.submissions'),
         ]);
+    }
+
+    /**
+     * Public form submissions as a captcha surface, on the public (Portal)
+     * keypair, so a security plugin can offer the toggle and its keys. Until
+     * one is installed and enabled, nothing changes: the rule passes.
+     *
+     * @return list<CaptchaSurface>
+     */
+    public function captchaSurfaces(): array
+    {
+        return [
+            new CaptchaSurface(
+                key: FormSubmissionHandler::CAPTCHA_SURFACE,
+                label: 'Public form submissions',
+                group: 'Magna Forms',
+                keypair: CaptchaKeypair::Portal,
+            ),
+        ];
     }
 
     /** @return list<class-string> */
