@@ -7,6 +7,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-11-21
+
+### Added
+
+- **Cloudflare Turnstile on public form submissions.** Forms registers the captcha surface
+  `magna-forms-submit` ("Public form submissions", public/Portal keypair). Once a captcha
+  plugin such as Magna Defence is enabled with a public site key, the form block renders the
+  Turnstile widget (with `data-action="magna-forms-submit"`, which the provider checks), loads
+  Cloudflare's script once per page, and a submission without a valid token is refused like any
+  other validation error: 422 JSON, or a redirect back with the message under the widget. The
+  token is checked only after the fields pass, so a mistyped email never spends it. Until then
+  nothing changes: no widget, no script, no token asked for. The honeypot and the signed timing
+  check still run first and stay quiet.
+
+### Changed
+
+- **Notification recipients are environment data, like submissions.** A site kit seeds
+  `notify_emails` only on a form it creates; it never changes an existing form's recipients,
+  even when the kit row lists none, so a theme update no longer wipes the addresses an admin
+  set. Exports always write an empty list, so a site's real addresses never travel into a kit,
+  and recipients no longer count as a difference between a site and its kit.
+- Removing a theme's demo content keeps a demo form that sends notifications ("sends
+  notifications"), since recipients are no longer compared with the kit.
+
+### Upgrade notes
+
+- Pages caches public pages for guests. After enabling captcha (or changing its keys), flush the
+  page cache, or cached pages keep serving forms without the widget and their submissions fail.
+
 ## [0.3.0] - 2026-11-19
 
 Removing demo forms needs Magna 1.7.4 and plugin SDK 1.9.0.
