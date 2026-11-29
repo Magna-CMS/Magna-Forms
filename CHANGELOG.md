@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-11-29
+
+### Added
+
+- **Recent form submissions on the dashboard.** Submissions used to show only under
+  Forms → Submissions, so a message sat unseen until someone went looking. A dashboard card
+  now lists the newest five, each with its form, the first thing the visitor typed and how
+  long ago it arrived, with the total as a badge and a "View all" link. Each row opens that
+  form's submissions. The card is shown only to people with the `forms.submissions`
+  permission, since a visitor's message is personal data.
+- The Submissions page keeps the chosen form in the URL (`?form=<handle>`), so it can be
+  linked to directly.
+
 ## [0.4.0] - 2026-11-21
 
 ### Added
