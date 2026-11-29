@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Magna\Forms\Filament\Pages;
 
 use Filament\Pages\Page;
+use Livewire\Attributes\Url;
 use Magna\Forms\Models\Form;
 use Magna\Forms\Models\Submission;
 
@@ -27,6 +28,8 @@ class SubmissionsPage extends Page
 
     protected string $view = 'magna-forms::filament.submissions';
 
+    /** In the URL as ?form=<handle>, so the dashboard card can open one form's list. */
+    #[Url(as: 'form')]
     public ?string $formHandle = null;
 
     public static function canAccess(): bool

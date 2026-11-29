@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <img alt="Version 0.4.0" src="https://img.shields.io/badge/version-0.4.0-6366f1.svg">
+  <img alt="Version 0.4.1" src="https://img.shields.io/badge/version-0.4.1-6366f1.svg">
   <img alt="PHP ^8.3" src="https://img.shields.io/badge/php-%5E8.3-777bb4.svg">
   <a href="https://github.com/Magna-CMS/Magna"><img alt="Magna CMS 1.6.2+" src="https://img.shields.io/badge/Magna%20CMS-1.6.2%2B-6366f1.svg"></a>
   <img alt="License: proprietary" src="https://img.shields.io/badge/license-proprietary-orange.svg">
@@ -106,6 +106,11 @@ attempted, and a failed send is caught.
 The visitor's IP is stored **hashed** (HMAC with the app key) — enough to spot a flood, never
 a stored personal identifier. Submissions in the admin are read-and-delete: nothing edits a
 visitor's words.
+
+The admin dashboard shows a **Recent form submissions** card to anyone allowed to read
+submissions: the newest five, each with its form, the first thing the visitor typed and how
+long ago it arrived, plus the total. Each row opens that form's submissions list
+(`?form=<handle>`).
 
 ## Admin
 

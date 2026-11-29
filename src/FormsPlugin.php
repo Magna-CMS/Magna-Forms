@@ -13,6 +13,7 @@ use Magna\Contracts\CaptchaSurface;
 use Magna\Contracts\RegistersAdminNavigation;
 use Magna\Contracts\RegistersBlocks;
 use Magna\Contracts\RegistersCaptchaSurfaces;
+use Magna\Contracts\RegistersDashboardWidgets;
 use Magna\Contracts\RegistersSettingsPages;
 use Magna\Contracts\RegistersSiteKitSections;
 use Magna\Contracts\RemovesSiteKitRows;
@@ -20,6 +21,7 @@ use Magna\Forms\Blocks\FormBlockResolver;
 use Magna\Forms\Blocks\FormOptions;
 use Magna\Forms\Filament\Pages\FormsPage;
 use Magna\Forms\Filament\Pages\SubmissionsPage;
+use Magna\Forms\Filament\Widgets\RecentSubmissionsWidget;
 use Magna\Forms\SiteKit\FormsSection;
 use Magna\Forms\SiteKit\RemovableFormsSection;
 use Magna\Plugins\Plugin;
@@ -32,7 +34,7 @@ use Magna\Plugins\Plugin;
  * form appears wherever Pages puts it, styled by the active theme, which
  * is the whole point of contributing a block instead of a page.
  */
-class FormsPlugin extends Plugin implements RegistersAdminNavigation, RegistersBlocks, RegistersCaptchaSurfaces, RegistersSettingsPages, RegistersSiteKitSections
+class FormsPlugin extends Plugin implements RegistersAdminNavigation, RegistersBlocks, RegistersCaptchaSurfaces, RegistersDashboardWidgets, RegistersSettingsPages, RegistersSiteKitSections
 {
     public function boot(): void
     {
@@ -95,6 +97,17 @@ class FormsPlugin extends Plugin implements RegistersAdminNavigation, RegistersB
                 keypair: CaptchaKeypair::Portal,
             ),
         ];
+    }
+
+    /**
+     * The latest submissions on the dashboard, so a message is seen without
+     * going to Forms > Submissions.
+     *
+     * @return list<class-string>
+     */
+    public function dashboardWidgets(): array
+    {
+        return [RecentSubmissionsWidget::class];
     }
 
     /** @return list<class-string> */
