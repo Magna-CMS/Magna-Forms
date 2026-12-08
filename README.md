@@ -192,8 +192,9 @@ this route for development and the Composer package for production sites.
 
 ## Uninstall
 
-Uninstalling the plugin drops its two tables, `forms_forms` and `forms_submissions` —
-submissions go with them, so export anything you need first.
+**Uninstall** in the panel keeps the plugin's two tables, `forms_forms` and
+`forms_submissions`. **Purge** drops them, and every submission with them. There is no
+export of submissions, so copy anything you need before purging.
 
 ## License
 
