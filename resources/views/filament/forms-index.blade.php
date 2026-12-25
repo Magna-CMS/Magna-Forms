@@ -101,7 +101,7 @@
                     </label>
 
                     <label class="block text-sm text-gray-700 dark:text-gray-300">
-                        Delete submissions after (days) — leave blank to keep them
+                        Delete submissions after (days) â€” leave blank to keep them
                         <x-filament::input.wrapper>
                             <x-filament::input type="number" min="1" max="3650" wire:model="draft.retention_days" />
                         </x-filament::input.wrapper>
