@@ -1,5 +1,7 @@
 <h1 align="center">Magna Forms</h1>
 
+<p align="center"><a href="https://magna.jrstudios.dev">Website</a> · <a href="https://magna.jrstudios.dev/docs">Documentation</a></p>
+
 <p align="center">
   <strong>Magna Forms is a form-builder plugin for <a href="https://github.com/Magna-CMS/Magna">Magna CMS</a>.</strong><br>
   Build a form in the admin, drop it on any page with the form block, collect submissions —
