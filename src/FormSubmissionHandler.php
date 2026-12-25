@@ -6,6 +6,7 @@ namespace Magna\Forms;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Validator;
 use Magna\Auth\Captcha\Rules\Captcha;
 use Magna\Forms\Models\Form;
@@ -46,6 +47,12 @@ class FormSubmissionHandler
      */
     private const STAMP_PURPOSE = 'magna-forms';
 
+    /** The captcha surface key a captcha plugin offers a toggle for. */
+    public const CAPTCHA_SURFACE = 'forms.submit';
+
+    /** Accepted attempts per form per minute, across every visitor. */
+    private const FORM_ATTEMPTS_PER_MINUTE = 30;
+
     /**
      * @return array{ok: bool, errors: array<string, list<string>>, message: string}
      */
@@ -61,10 +68,29 @@ class FormSubmissionHandler
             return $success;
         }
 
+        if (RateLimiter::tooManyAttempts($this->throttleKey($form), self::FORM_ATTEMPTS_PER_MINUTE)) {
+            return [
+                'ok' => false,
+                'errors' => ['form' => ['This form is receiving too many submissions. Please try again shortly.']],
+                'message' => 'Too many submissions.',
+            ];
+        }
+        RateLimiter::hit($this->throttleKey($form), 60);
+
         $fields = $form->normalizedFields();
+        $rules = FormFields::rules($fields);
+        $input = ['fields' => $request->input('fields', [])];
+
+        // Core's captcha rule passes when no captcha plugin is bound or the
+        // surface is switched off, so this costs nothing until a site opts in.
+        if (class_exists(Captcha::class)) {
+            $rules['captcha_token'] = ['nullable', 'string', new Captcha(self::CAPTCHA_SURFACE)];
+            $input['captcha_token'] = $request->input('captcha_token');
+        }
+
         $validator = Validator::make(
-            ['fields' => $request->input('fields', [])],
-            FormFields::rules($fields),
+            $input,
+            $rules,
             [],
             $this->attributeNames($fields),
         );
@@ -105,6 +131,11 @@ class FormSubmissionHandler
         $this->notify($form, $values);
 
         return $success;
+    }
+
+    private function throttleKey(Form $form): string
+    {
+        return 'magna-forms:'.$form->id;
     }
 
     private function looksAutomated(Request $request): bool

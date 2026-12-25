@@ -63,6 +63,7 @@ class FormsPage extends Page
             'success_message' => $form->success_message ?? '',
             'notify_emails' => implode(', ', $form->notify_emails ?? []),
             'store_submissions' => $form->store_submissions,
+            'retention_days' => $form->retention_days === null ? '' : (string) $form->retention_days,
             'fields' => $form->normalizedFields(),
         ];
     }
@@ -148,6 +149,7 @@ class FormsPage extends Page
                 : null,
             'notify_emails' => $this->cleanEmails($this->draft['notify_emails'] ?? ''),
             'store_submissions' => (bool) ($this->draft['store_submissions'] ?? true),
+            'retention_days' => $this->retentionDays($this->draft['retention_days'] ?? null),
             'fields' => $normalized,
         ]);
 
@@ -171,6 +173,16 @@ class FormsPage extends Page
             'forms' => Form::query()->withCount('submissions')->orderBy('name')->get(),
             'fieldTypes' => FormFields::types(),
         ];
+    }
+
+    /** Blank or non-positive means keep submissions forever. */
+    private function retentionDays(mixed $raw): ?int
+    {
+        if (! is_numeric($raw) || (int) $raw < 1) {
+            return null;
+        }
+
+        return min((int) $raw, 3650);
     }
 
     /** @return list<string> */

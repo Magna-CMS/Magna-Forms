@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Magna\Forms\Filament\Pages;
 
 use Filament\Pages\Page;
+use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Url;
 use Magna\Forms\Models\Form;
 use Magna\Forms\Models\Submission;
@@ -39,6 +40,8 @@ class SubmissionsPage extends Page
 
     public function deleteSubmission(string $submissionId): void
     {
+        Gate::authorize('forms.submissions');
+
         Submission::query()->whereKey($submissionId)->delete();
     }
 
