@@ -6,6 +6,7 @@ namespace Magna\Forms;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Validator;
 use Magna\Auth\Captcha\Rules\Captcha;
 use Magna\Forms\Models\Form;
@@ -46,6 +47,9 @@ class FormSubmissionHandler
      */
     private const STAMP_PURPOSE = 'magna-forms';
 
+    /** Accepted attempts per form per minute, across every visitor. */
+    private const FORM_ATTEMPTS_PER_MINUTE = 30;
+
     /**
      * @return array{ok: bool, errors: array<string, list<string>>, message: string}
      */
@@ -61,10 +65,22 @@ class FormSubmissionHandler
             return $success;
         }
 
+        if (RateLimiter::tooManyAttempts($this->throttleKey($form), self::FORM_ATTEMPTS_PER_MINUTE)) {
+            return [
+                'ok' => false,
+                'errors' => ['form' => ['This form is receiving too many submissions. Please try again shortly.']],
+                'message' => 'Too many submissions.',
+            ];
+        }
+        RateLimiter::hit($this->throttleKey($form), 60);
+
         $fields = $form->normalizedFields();
+        $rules = FormFields::rules($fields);
+        $input = ['fields' => $request->input('fields', [])];
+
         $validator = Validator::make(
-            ['fields' => $request->input('fields', [])],
-            FormFields::rules($fields),
+            $input,
+            $rules,
             [],
             $this->attributeNames($fields),
         );
@@ -105,6 +121,11 @@ class FormSubmissionHandler
         $this->notify($form, $values);
 
         return $success;
+    }
+
+    private function throttleKey(Form $form): string
+    {
+        return 'magna-forms:'.$form->id;
     }
 
     private function looksAutomated(Request $request): bool

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Magna\Forms;
 
+use Illuminate\Console\Scheduling\Schedule;
 use Magna\Admin\Nav\NavGroup;
 use Magna\Admin\Nav\NavItem;
 use Magna\Blocks\BlockDefinition;
@@ -13,12 +14,14 @@ use Magna\Contracts\CaptchaSurface;
 use Magna\Contracts\RegistersAdminNavigation;
 use Magna\Contracts\RegistersBlocks;
 use Magna\Contracts\RegistersCaptchaSurfaces;
+use Magna\Contracts\RegistersCommands;
 use Magna\Contracts\RegistersDashboardWidgets;
 use Magna\Contracts\RegistersSettingsPages;
 use Magna\Contracts\RegistersSiteKitSections;
 use Magna\Contracts\RemovesSiteKitRows;
 use Magna\Forms\Blocks\FormBlockResolver;
 use Magna\Forms\Blocks\FormOptions;
+use Magna\Forms\Console\PruneSubmissionsCommand;
 use Magna\Forms\Filament\Pages\FormsPage;
 use Magna\Forms\Filament\Pages\SubmissionsPage;
 use Magna\Forms\Filament\Widgets\RecentSubmissionsWidget;
@@ -34,7 +37,7 @@ use Magna\Plugins\Plugin;
  * form appears wherever Pages puts it, styled by the active theme, which
  * is the whole point of contributing a block instead of a page.
  */
-class FormsPlugin extends Plugin implements RegistersAdminNavigation, RegistersBlocks, RegistersCaptchaSurfaces, RegistersDashboardWidgets, RegistersSettingsPages, RegistersSiteKitSections
+class FormsPlugin extends Plugin implements RegistersAdminNavigation, RegistersBlocks, RegistersCaptchaSurfaces, RegistersCommands, RegistersDashboardWidgets, RegistersSettingsPages, RegistersSiteKitSections
 {
     public function boot(): void
     {
@@ -45,6 +48,20 @@ class FormsPlugin extends Plugin implements RegistersAdminNavigation, RegistersB
         $this->loadViewsFrom('resources/views', 'magna');
 
         app(BlockDataResolver::class)->register(app(FormBlockResolver::class));
+
+        $register = static fn (Schedule $schedule) => $schedule->command('forms:prune')->daily();
+
+        $this->app->afterResolving(Schedule::class, $register);
+
+        if ($this->app->resolved(Schedule::class)) {
+            $register($this->app->make(Schedule::class));
+        }
+    }
+
+    /** @return list<class-string> */
+    public function commands(): array
+    {
+        return [PruneSubmissionsCommand::class];
     }
 
     /** @return list<BlockDefinition> */

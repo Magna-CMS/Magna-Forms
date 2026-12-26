@@ -100,6 +100,13 @@
                         Store submissions in the admin
                     </label>
 
+                    <label class="block text-sm text-gray-700 dark:text-gray-300">
+                        Delete submissions after (days) — leave blank to keep them
+                        <x-filament::input.wrapper>
+                            <x-filament::input type="number" min="1" max="3650" wire:model="draft.retention_days" />
+                        </x-filament::input.wrapper>
+                    </label>
+
                     <div class="space-y-2">
                         @foreach($draft['fields'] ?? [] as $index => $field)
                             <div class="mgf-field-row">

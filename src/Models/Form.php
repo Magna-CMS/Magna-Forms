@@ -18,6 +18,7 @@ use Magna\Forms\FormFields;
  * @property string|null $success_message
  * @property list<string>|null $notify_emails
  * @property bool $store_submissions
+ * @property int|null $retention_days
  */
 class Form extends Model
 {
@@ -27,7 +28,7 @@ class Form extends Model
 
     protected $fillable = [
         'handle', 'name', 'fields', 'submit_label', 'success_message',
-        'notify_emails', 'store_submissions',
+        'notify_emails', 'store_submissions', 'retention_days',
     ];
 
     protected function casts(): array
@@ -36,6 +37,7 @@ class Form extends Model
             'fields' => 'array',
             'notify_emails' => 'array',
             'store_submissions' => 'bool',
+            'retention_days' => 'integer',
         ];
     }
 
