@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.2] - 2026-12-26
+
+### Security
+
+- Public form submissions are now throttled per visitor, and run through the captcha
+  surface when a captcha plugin is enabled.
+- Submission management actions authorize against the `forms.submissions` permission on
+  every route rather than relying on the page being hidden.
+- Optional retention: set how long submissions are kept and the new `forms:prune` command
+  deletes anything older. Retention is off by default, so nothing is removed unless
+  you opt in.
+- Re-encoded a stray windows-1252 byte in the forms index view as UTF-8.
+
 ## [0.4.1] - 2026-11-29
 
 ### Added
