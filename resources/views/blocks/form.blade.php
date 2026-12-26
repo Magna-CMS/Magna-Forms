@@ -35,10 +35,6 @@
                            name="{{ $form['honeypot'] }}" tabindex="-1" autocomplete="off">
                 </div>
 
-                @if(\Illuminate\Support\Facades\View::exists('defence::components.captcha'))
-                    @include('defence::components.captcha', ['surface' => 'forms.submit'])
-                @endif
-
                 @foreach($form['fields'] as $field)
                     @php $inputId = 'magna-f-'.$form['handle'].'-'.$field['handle']; @endphp
                     <div class="magna-form__field magna-form__field--{{ $field['type'] }}">

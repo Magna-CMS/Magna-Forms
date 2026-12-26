@@ -54,7 +54,7 @@ it('throttles submissions per form across visitors', function (): void {
 it('declares the form endpoint as a captcha surface', function (): void {
     $surfaces = collect((new ReflectionClass(FormsPlugin::class))->newInstanceWithoutConstructor()->captchaSurfaces())->map->key->all();
 
-    expect($surfaces)->toContain('forms.submit');
+    expect($surfaces)->toContain('magna-forms-submit');
 });
 
 it('refuses a submission delete from a user without forms.submissions', function (): void {

@@ -64,25 +64,6 @@ class FormsPlugin extends Plugin implements RegistersAdminNavigation, RegistersB
         return [PruneSubmissionsCommand::class];
     }
 
-    /**
-     * The public form endpoint as a captcha surface. Off until a site owner
-     * turns it on; without a captcha plugin nothing reads it.
-     *
-     * @return list<CaptchaSurface>
-     */
-    public function captchaSurfaces(): array
-    {
-        return [
-            new CaptchaSurface(
-                key: FormSubmissionHandler::CAPTCHA_SURFACE,
-                label: 'Public forms',
-                group: 'Forms',
-                keypair: CaptchaKeypair::Portal,
-                defaultEnabled: false,
-            ),
-        ];
-    }
-
     /** @return list<BlockDefinition> */
     public function blocks(): array
     {

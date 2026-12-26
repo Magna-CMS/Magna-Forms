@@ -47,9 +47,6 @@ class FormSubmissionHandler
      */
     private const STAMP_PURPOSE = 'magna-forms';
 
-    /** The captcha surface key a captcha plugin offers a toggle for. */
-    public const CAPTCHA_SURFACE = 'forms.submit';
-
     /** Accepted attempts per form per minute, across every visitor. */
     private const FORM_ATTEMPTS_PER_MINUTE = 30;
 
@@ -80,13 +77,6 @@ class FormSubmissionHandler
         $fields = $form->normalizedFields();
         $rules = FormFields::rules($fields);
         $input = ['fields' => $request->input('fields', [])];
-
-        // Core's captcha rule passes when no captcha plugin is bound or the
-        // surface is switched off, so this costs nothing until a site opts in.
-        if (class_exists(Captcha::class)) {
-            $rules['captcha_token'] = ['nullable', 'string', new Captcha(self::CAPTCHA_SURFACE)];
-            $input['captcha_token'] = $request->input('captcha_token');
-        }
 
         $validator = Validator::make(
             $input,
